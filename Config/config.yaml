@@ -18,7 +18,7 @@ retrieval:
   candidate_k: 5
 
 bm25:
-  enabled: true
+  enabled: false
 
 hybrid_retrieval:
   enabled: true

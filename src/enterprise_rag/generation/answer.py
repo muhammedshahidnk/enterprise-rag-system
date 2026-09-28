@@ -26,10 +26,8 @@ def build_context(retrieved: list[dict]) -> str:
 
 def _call_gemini(prompt: str, client, model_name: str) -> str:
     start = time.perf_counter()
-    answer = "".join(
-        chunk.text or ""
-        for chunk in client.models.generate_content_stream(model=model_name, contents=prompt)
-    )
+    chat = client.chats.create(model=model_name)
+    answer = "".join(chunk.text or "" for chunk in chat.send_message_stream(prompt))
     print(f"Gemini response time: {time.perf_counter() - start:.2f}s")
     return answer
 

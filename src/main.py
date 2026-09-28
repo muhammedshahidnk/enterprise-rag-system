@@ -1,3 +1,7 @@
+from enterprise_rag import config
+from enterprise_rag.evaluation.runner import load_dataset
+
+
 if __package__:
     from src.enterprise_rag.rag_system import RagSystem
 else:
@@ -6,12 +10,16 @@ else:
 
 if __name__ == "__main__":
     rag_system = RagSystem()
+    dataset = load_dataset(rag_system.config.paths.evaluation_dataset)
 
-    query = "What is the use of 575758 sms number?"
-    # result = rag_system.answer_query(
-    #     query,
-    #     use_gemini_llm=True,
-    # )
+    for item in dataset:
+        query = item["question"]
+
+        print(f"Query: {query}")
+        result = rag_system.answer_query(
+            query,
+            use_gemini_llm=True,
+        )
 
 # pages = extract_pdfs("Data")
 
