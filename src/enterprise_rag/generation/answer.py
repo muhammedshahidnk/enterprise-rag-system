@@ -8,6 +8,7 @@ Rules:
 - Answer using only the information in the context.
 - If the context is insufficient, respond exactly with: "I don't have enough information in the provided documents."
 - Be concise and technical.
+- If it is greetings, respond with a greeting and ask how you can assist.
 
 Context:
 {context}
@@ -28,7 +29,7 @@ def _call_gemini(prompt: str, client, model_name: str) -> str:
     start = time.perf_counter()
     chat = client.chats.create(model=model_name)
     answer = "".join(chunk.text or "" for chunk in chat.send_message_stream(prompt))
-    print(f"Gemini response time: {time.perf_counter() - start:.2f}s")
+    # print(f"Gemini response time: {time.perf_counter() - start:.2f}s")
     return answer
 
 

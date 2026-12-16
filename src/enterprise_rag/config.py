@@ -2,6 +2,7 @@ from dataclasses import dataclass
 import os
 from pathlib import Path
 from typing import Any
+from pydantic import BaseModel
 
 import yaml
 
@@ -20,7 +21,18 @@ class ChunkingConfig:
 
 @dataclass(frozen=True)
 class EmbeddingConfig:
+    provider: str
     model_name: str
+    dimension: int
+
+
+@dataclass(frozen=True)
+class VectorStoreConfig:
+    provider: str
+    collection_name: str
+    host: str
+    port: int
+    distance: str
 
 
 @dataclass(frozen=True)
@@ -44,6 +56,7 @@ class AppConfig:
     paths: PathConfig
     chunking: ChunkingConfig
     embedding: EmbeddingConfig
+    vector_store: VectorStoreConfig
     retrieval: RetrievalConfig
     generation: GenerationConfig
 
@@ -66,6 +79,7 @@ def load_config(config_path: str | Path | None = None) -> AppConfig:
     paths = raw.get("paths", {})
     chunking = raw.get("chunking", {})
     embedding = raw.get("embedding", {})
+    vector_store = raw.get("vector_store", {})
     retrieval = raw.get("retrieval", {})
     hybrid = raw.get("hybrid_retrieval", {})
     generation = raw.get("generation", {})
@@ -81,7 +95,16 @@ def load_config(config_path: str | Path | None = None) -> AppConfig:
             chunk_overlap=int(chunking["chunk_overlap"]),
         ),
         embedding=EmbeddingConfig(
-            model_name=str(embedding.get("model_name", "sentence-transformers/all-MiniLM-L6-v2")),
+            provider=str(embedding.get("provider", "gemini")),
+            model_name=str(embedding.get("model_name", "gemini-embedding-2")),
+            dimension=int(embedding.get("dimension", 768)),
+        ),
+        vector_store=VectorStoreConfig(
+            provider=str(vector_store.get("provider", "qdrant")),
+            collection_name=str(vector_store.get("collection_name", "enterprise_rag")),
+            host=str(vector_store.get("host", "localhost")),
+            port=int(vector_store.get("port", 6333)),
+            distance=str(vector_store.get("distance", "cosine")),
         ),
         retrieval=RetrievalConfig(
             top_k=int(retrieval["top_k"]),

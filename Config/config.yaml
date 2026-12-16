@@ -6,8 +6,20 @@ paths:
   raw_documents: Data
   evaluation_dataset: Evaluation/Dataset/evaluation_dataset.json
 
+# embedding:
+#   model_name: all-MiniLM-L6-v2
+
 embedding:
-  model_name: all-MiniLM-L6-v2
+  provider: gemini
+  model_name: gemini-embedding-2
+  dimension: 768
+
+vector_store:
+  provider: qdrant
+  collection_name: enterprise_rag
+  host: localhost
+  port: 6333
+  distance: cosine
 
 chunking:
   chunk_size: 800

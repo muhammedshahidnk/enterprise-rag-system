@@ -1,25 +1,60 @@
+import json
+import logging
+
+from anyio import Path
 from enterprise_rag import config
-from enterprise_rag.evaluation.runner import load_dataset
+# from enterprise_rag.evaluation.runner import load_dataset
+from enterprise_rag.core.logging import setup_logging
+
+logger = logging.getLogger(__name__)
+
+logging.getLogger("google_genai").setLevel(logging.WARNING)
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
 
 
 if __package__:
-    from src.enterprise_rag.rag_system import RagSystem
+    from src.enterprise_rag.rag_system import RagIngestionPipeline
+    from src.enterprise_rag.rag_system import RagQueryService
 else:
-    from enterprise_rag.rag_system import RagSystem
+    # from enterprise_rag.rag_system import RagSystem
+    from enterprise_rag.rag_system import RagIngestionPipeline
+    from enterprise_rag.rag_system import RagQueryService
+
+def load_dataset(path: Path) -> list[dict]:
+    with path.open("r", encoding="utf-8") as file:
+        return json.load(file)
+
+
 
 
 if __name__ == "__main__":
-    rag_system = RagSystem()
-    dataset = load_dataset(rag_system.config.paths.evaluation_dataset)
+    
+    setup_logging()
+    logger.info("Starting RAG system initialization")
+    rag_system = RagQueryService()
+    logger.info("RAG system initialization complete")
+    # dataset1 = load_dataset(rag_system.config.paths.evaluation_dataset)
 
-    for item in dataset:
-        query = item["question"]
+    dataset2 = ["What are all the policies of Sick leave ? Can i carry unused sick leave to next year ?",]
+        # "Give me all idea about the earned leave policy in company and encashment details aswell"]
+
+    for item in dataset2:
+        query = item["question"] if isinstance(item, dict) else item
+        # query = item
 
         print(f"Query: {query}")
+   
+        # result = rag_system.answer_query(query, use_gemini_llm=True)
+
+
         result = rag_system.answer_query(
             query,
             use_gemini_llm=True,
         )
+
+        print("Answer:")
+        print(" ", result["answer"])
 
 # pages = extract_pdfs("Data")
 
